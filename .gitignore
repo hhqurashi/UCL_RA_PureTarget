@@ -1,0 +1,39 @@
+# Data files
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.bam
+*.bai
+*.sam
+*.vcf
+*.vcf.gz
+*.bcf
+*.h5ad
+*.rds
+*.RData
+*.xlsx
+*.csv
+*.tsv
+
+# Output folders
+results/
+outputs/
+work/
+.nextflow/
+logs/
+tmp/
+temp/
+
+# R/Python cache
+.Rhistory
+.RData
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Environment/secrets
+.env
+*.key
+*.pem
+config_private.*
