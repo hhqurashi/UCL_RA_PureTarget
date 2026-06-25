@@ -21,6 +21,29 @@ cpg_root <- file.path(PRJ, "data/methylation_pipeline/4_cpgtools/ref_sites_only"
 out_root <- file.path(PRJ, "outputs", "methylation_plots", "line_graphs")
 dir.create(out_root, recursive = TRUE, showWarnings = FALSE)
 
+# CTG18.1 repeat interval used as a visual guide within the highlighted DMR.
+repeat_start <- 55586153
+repeat_end   <- 55586229
+dmr_start    <- 55586065
+dmr_end      <- 55586445
+
+legend_colours_cec <- c(
+  non_expanded = "#43CD80",
+  all_expanded = "#836FFF",
+  expanded_w_interruptions = "#FF6347"
+)
+
+legend_colours_blood <- c(
+  non_expanded = "#43CD80",
+  all_expanded = "#836FFF"
+)
+
+legend_labels <- c(
+  non_expanded = "Non-expanded",
+  all_expanded = "Expanded",
+  expanded_w_interruptions = "Expanded with interruptions"
+)
+
 read_cpg_bed <- function(path, value_name) {
   if (!file.exists(path) || file.info(path)$size == 0) {
     return(NULL)
@@ -71,17 +94,30 @@ if (tissue == "cec") {
 
   pdf(file.path(out_root, "merged_HiFi_expCEC_methylation_trends_ref_sites.pdf"), width = 12, height = 6)
   p <- ggplot(dt_long, aes(x = begin, y = value, colour = variable)) +
-    geom_rect(aes(xmin = 55586153, xmax = 55586229, ymin = 0, ymax = 100),
-              fill = "#EBEBEB", color = "transparent") +
-    geom_rect(aes(xmin = 55586065, xmax = 55586445, ymin = 0, ymax = 100),
-              fill = "#FFE7BA", color = "transparent") +
+    geom_rect(
+      aes(xmin = dmr_start, xmax = dmr_end, ymin = 0, ymax = 100),
+      fill = "#FFE7BA",
+      color = "transparent"
+    ) +
+    geom_vline(
+      xintercept = c(repeat_start, repeat_end),
+      colour = "#4D4D4D",
+      linetype = "dashed",
+      linewidth = 0.45,
+      alpha = 0.75
+    ) +
     geom_line() +
     ggtitle("Methylation trend of reference CpG sites in HiFi reads from Exp+ CEC") +
     xlab("start CpG site (-ve strand)") +
     ylab("Percent methylation") +
     ylim(0, 100) +
     scale_x_reverse() +
-    scale_color_manual(values = c("#43CD80", "#836FFF", "#FF6347")) +
+    scale_color_manual(
+      name = NULL,
+      values = legend_colours_cec,
+      breaks = names(legend_colours_cec),
+      labels = legend_labels[names(legend_colours_cec)]
+    ) +
     theme_bw()
   print(p)
   dev.off()
@@ -109,17 +145,30 @@ if (tissue == "cec") {
 
   pdf(file.path(out_root, "merged_HiFi_expBlood_methylation_trends_ref_sites.pdf"), width = 12, height = 6)
   p <- ggplot(dt_long, aes(x = begin, y = value, colour = variable)) +
-    geom_rect(aes(xmin = 55586153, xmax = 55586229, ymin = 0, ymax = 100),
-              fill = "#EBEBEB", color = "transparent") +
-    geom_rect(aes(xmin = 55586065, xmax = 55586445, ymin = 0, ymax = 100),
-              fill = "#FFE7BA", color = "transparent") +
+    geom_rect(
+      aes(xmin = dmr_start, xmax = dmr_end, ymin = 0, ymax = 100),
+      fill = "#FFE7BA",
+      color = "transparent"
+    ) +
+    geom_vline(
+      xintercept = c(repeat_start, repeat_end),
+      colour = "#4D4D4D",
+      linetype = "dashed",
+      linewidth = 0.45,
+      alpha = 0.75
+    ) +
     geom_line() +
     ggtitle("Methylation trend of reference CpG sites in HiFi reads from Exp+ Bloods") +
     xlab("start CpG site (-ve strand)") +
     ylab("Percent methylation") +
     ylim(0, 100) +
     scale_x_reverse() +
-    scale_color_manual(values = c("#43CD80", "#836FFF")) +
+    scale_color_manual(
+      name = NULL,
+      values = legend_colours_blood,
+      breaks = names(legend_colours_blood),
+      labels = legend_labels[names(legend_colours_blood)]
+    ) +
     theme_bw()
   print(p)
   dev.off()

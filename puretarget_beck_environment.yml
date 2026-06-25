@@ -1,0 +1,61 @@
+name: puretarget
+channels:
+  - conda-forge
+  - bioconda
+dependencies:
+  # Core language/runtime stack
+  - python>=3.10,<3.13
+  - pip
+  - openjdk
+  - r-base
+
+  # General command-line helpers
+  - parallel
+  - pigz
+  - coreutils
+
+  # HTS/genomics tools
+  - samtools
+  - bcftools
+  - htslib
+  - bedtools
+  - minimap2
+  - pbmm2
+  - pbccs
+  - lima
+  - whatshap
+  - gatk4=4.2.4.1
+
+  # PureTarget / repeat and methylation helper tools
+  - trgt=4.0.0
+  - fibertools-rs
+  - bbmap
+
+  # Python packages used by plotting/report helpers
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - seaborn
+  - pysam
+  - biopython
+  - python-pptx
+  - pillow
+  - cairosvg
+
+  # R packages used across PureTarget scripts
+  - r-data.table
+  - r-dplyr
+  - r-stringr
+  - r-tidyr
+  - r-readr
+  - r-readxl
+  - r-ggplot2
+  - r-ggrepel
+  - r-ggfortify
+  - r-ggthemes
+  - r-scales
+  - r-patchwork
+  - r-r.utils
+  - r-seqinr
+  - r-argparse

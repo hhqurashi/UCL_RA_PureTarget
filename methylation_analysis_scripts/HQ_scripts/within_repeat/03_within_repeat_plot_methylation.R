@@ -102,70 +102,66 @@ pos <- bed_phased[, c("read", "cg_base", "phase")]
 pos_subset <- pos[phase %in% c("nEXP", "Int")]
 pos_subset2 <- pos[phase %in% c("exp", "Int")]
 
-## Cannot get percentage methylation for each CpG site since it's read level data and there are lots of unique 5mC sites - so bin them by 1000bp and count that way
-pos_count <- pos %>%
-  mutate(
-    bin = cut(
-      cg_base,
-      breaks = seq(min(cg_base), max(cg_base) + 1000, by = 1000),
-      right = FALSE,
-      include.lowest = TRUE,
-      dig.lab = 8
-    )
-  ) %>%
-  count(read, bin, phase)
+## Cannot get percentage methylation for each CpG site since it is read-level data
+## and there are lots of unique 5mC sites. Bin into 1 kb windows and count instead.
+bin_start <- floor(min(pos$cg_base, na.rm = TRUE) / 1000) * 1000
+bin_end <- ceiling(max(pos$cg_base, na.rm = TRUE) / 1000) * 1000
+bin_breaks <- seq(bin_start, bin_end + 1000, by = 1000)
 
-pos_sub_count <- pos_subset %>%
-  mutate(
-    bin = cut(
-      cg_base,
-      breaks = seq(min(cg_base), max(cg_base) + 1000, by = 1000),
-      right = FALSE,
-      include.lowest = TRUE,
-      dig.lab = 8
-    )
-  ) %>%
-  count(read, bin, phase)
+count_methylated_bins <- function(dt) {
+  dt %>%
+    mutate(
+      bin_start = bin_breaks[
+        findInterval(cg_base, bin_breaks, rightmost.closed = TRUE)
+      ],
+      phase = factor(phase, levels = c("nEXP", "exp", "Int"))
+    ) %>%
+    count(read, bin_start, phase)
+}
 
-pos_sub_count2 <- pos_subset2 %>%
-  mutate(
-    bin = cut(
-      cg_base,
-      breaks = seq(min(cg_base), max(cg_base) + 1000, by = 1000),
-      right = FALSE,
-      include.lowest = TRUE,
-      dig.lab = 8
-    )
-  ) %>%
-  count(read, bin, phase)
+pos_count <- count_methylated_bins(pos)
+pos_sub_count <- count_methylated_bins(pos_subset)
+pos_sub_count2 <- count_methylated_bins(pos_subset2)
 
-out_dir <- file.path(PRJ, "outputs/methylation_plots/line_graphs/within_repeat")
+plot_within_repeat <- function(plot_data) {
+  ggplot(plot_data, aes(x = bin_start, y = n, colour = phase)) +
+    geom_point(size = 2) +
+    geom_line(aes(group = read), linetype = "dashed", linewidth = 0.35) +
+    scale_x_continuous(
+      breaks = scales::breaks_pretty(n = 6),
+      labels = scales::comma
+    ) +
+    scale_color_manual(
+      name = NULL,
+      values = c(
+        nEXP = "#43CD80",
+        exp = "#836FFF",
+        Int = "#FF6347"
+      ),
+      breaks = c("nEXP", "exp", "Int"),
+      labels = c(
+        nEXP = "Non-expanded",
+        exp = "Expanded",
+        Int = "Expanded with interruptions"
+      ),
+      drop = FALSE
+    ) +
+    theme_bw() +
+    theme(
+      legend.position = "right",
+      axis.text.x = element_text(angle = 0, vjust = 0.5, hjust = 0.5)
+    ) +
+    ylab("Number of methylated CpGs") +
+    xlab("Binned molecular CpG position")
+}
+
+out_dir <- file.path(PRJ, "output/methylation_plots/line_graphs/within_repeat")
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 pdf(file.path(out_dir, paste0("within_repeat_", TISSUE, ".pdf")), width = 12, height = 6)
 
-ggplot(pos_count, aes(x = bin, y = n, colour = phase)) +
-  geom_point(size = 2) +
-  geom_line(aes(group = read), linetype = "dashed") +
-  theme_minimal() +
-  theme(legend.position = "right", axis.text.x = element_text(angle = 60, vjust = 1.05, hjust = 1)) +
-  ylab("Number of methylated CpGs") +
-  xlab("Binned molecular CpG position")
-
-ggplot(pos_sub_count, aes(x = bin, y = n, colour = phase)) +
-  geom_point(size = 2) +
-  geom_line(aes(group = read), linetype = "dashed") +
-  theme_minimal() +
-  theme(legend.position = "right", axis.text.x = element_text(angle = 60, vjust = 1.05, hjust = 1)) +
-  ylab("Number of methylated CpGs") +
-  xlab("Binned molecular CpG position")
-
-ggplot(pos_sub_count2, aes(x = bin, y = n, colour = phase)) +
-  geom_point(size = 2) +
-  geom_line(aes(group = read), linetype = "dashed") +
-  theme_minimal() +
-  theme(legend.position = "right", axis.text.x = element_text(angle = 60, vjust = 1.05, hjust = 1)) +
-  ylab("Number of methylated CpGs") +
-  xlab("Binned molecular CpG position")
+print(plot_within_repeat(pos_count))
+print(plot_within_repeat(pos_sub_count))
+print(plot_within_repeat(pos_sub_count2))
 
 dev.off()
